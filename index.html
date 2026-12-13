@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0f19" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Karim Pro Desk — Institutional Trading Assistant</title>
+  <title>A.Z.T — Institutional Trading Assistant</title>
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="manifest" href="manifest.json" />
@@ -93,11 +93,11 @@
     .upload-box {
       border: 2px dashed var(--border); border-radius: 12px; padding: 22px 14px;
       text-align: center; cursor: pointer; background: rgba(255,255,255,0.01);
-      transition: border-color 0.2s;
+      transition: border-color 0.2s; display: block;
     }
     .upload-box:hover { border-color: var(--blue); }
     .upload-box input { display: none; }
-    #previewImg { max-width: 100%; max-height: 280px; border-radius: 10px; margin-top: 12px; display: none; }
+    #previewImg { max-width: 100%; max-height: 280px; border-radius: 10px; margin: 12px auto 0; display: none; }
 
     .input-group { margin-bottom: 12px; }
     .input-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
@@ -146,7 +146,7 @@
 
 <header>
   <div class="brand">
-    <div class="brand-badge">Z</div>
+    <div class="brand-badge">K</div>
     <div>
       <h1>A.Z.T</h1>
       <small>Institutional SMC & Risk Assistant</small>
@@ -279,11 +279,16 @@
       <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
     </div>
     <div class="input-group">
-      <label>Model</label>
+      <label>Model নির্বাচন করুন</label>
       <select id="modelSelect">
-        <option value="gemini-2.5-flash">gemini-2.5-flash (দ্রুত ও নির্ভুল)</option>
-        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (নতুন ও ফ্রি সাপোর্টেড)</option>
+        <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
       </select>
+    </div>
+    <div class="input-group">
+      <label>কাস্টম মডেল নাম (ঐচ্ছিক — ভবিষ্যতে নতুন মডেল এলে এখানে লিখবেন)</label>
+      <input type="text" id="customModelInput" placeholder="যেমন: gemini-3.5-flash-lite" />
     </div>
     <div style="display:flex; gap:8px;">
       <button class="primary-btn" onclick="saveSettings()">সেভ করুন</button>
@@ -293,17 +298,32 @@
 </div>
 
 <script>
+  const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
   let currentMode = 'forex';
   let imageBase64 = null;
   let imageMime = null;
   let dailyLoss = parseInt(localStorage.getItem('karim_daily_loss') || '0', 10);
 
-  // Load saved settings
   window.onload = () => {
     const savedKey = localStorage.getItem('karim_gemini_key') || '';
-    const savedModel = localStorage.getItem('karim_gemini_model') || 'gemini-2.5-flash';
+    let savedModel = localStorage.getItem('karim_gemini_model') || DEFAULT_MODEL;
+
+    // পুরনো বন্ধ হয়ে যাওয়া মডেল স্বয়ংক্রিয়ভাবে আপডেট করা
+    if (savedModel === 'gemini-2.5-flash' || savedModel === 'gemini-2.0-flash') {
+      savedModel = DEFAULT_MODEL;
+      localStorage.setItem('karim_gemini_model', DEFAULT_MODEL);
+    }
+
     document.getElementById('apiKeyInput').value = savedKey;
-    document.getElementById('modelSelect').value = savedModel;
+    const selectEl = document.getElementById('modelSelect');
+    const optionExists = Array.from(selectEl.options).some(opt => opt.value === savedModel);
+
+    if (optionExists) {
+      selectEl.value = savedModel;
+    } else {
+      document.getElementById('customModelInput').value = savedModel;
+    }
+
     renderLoss();
     calcRisk();
   };
@@ -346,10 +366,14 @@
   function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
 
   function saveSettings() {
+    const customModel = document.getElementById('customModelInput').value.trim();
+    const selectedModel = document.getElementById('modelSelect').value;
+    const finalModel = customModel || selectedModel || DEFAULT_MODEL;
+
     localStorage.setItem('karim_gemini_key', document.getElementById('apiKeyInput').value.trim());
-    localStorage.setItem('karim_gemini_model', document.getElementById('modelSelect').value);
+    localStorage.setItem('karim_gemini_model', finalModel);
     closeSettings();
-    alert('সেটিংস সেভ হয়েছে!');
+    alert(`সেটিংস সেভ হয়েছে! (মডেল: ${finalModel})`);
   }
 
   function escapeHtml(str) {
@@ -358,7 +382,11 @@
 
   async function analyzeChart() {
     const apiKey = localStorage.getItem('karim_gemini_key');
-    const model = localStorage.getItem('karim_gemini_model') || 'gemini-2.5-flash';
+    let model = localStorage.getItem('karim_gemini_model') || DEFAULT_MODEL;
+    if (model === 'gemini-2.5-flash' || model === 'gemini-2.0-flash') {
+      model = DEFAULT_MODEL;
+    }
+
     const resultBox = document.getElementById('analysisResult');
     const btn = document.getElementById('analyzeBtn');
 
@@ -391,10 +419,10 @@ Strictly structure your response in Bengali:
     btn.disabled = true;
     btn.textContent = '⏳ হেজ ফান্ড অ্যালগরিদম বিশ্লেষণ করছে...';
     resultBox.style.display = 'block';
-    resultBox.textContent = 'চার্ট পড়া হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...';
+    resultBox.textContent = `চার্ট পড়া হচ্ছে (${model}), অনুগ্রহ করে অপেক্ষা করুন...`;
 
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -413,7 +441,7 @@ Strictly structure your response in Bengali:
       const text = data.candidates?.[0]?.content?.parts?.[0]?.text || 'কোনো বিশ্লেষণ পাওয়া যায়নি।';
       resultBox.innerHTML = escapeHtml(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
     } catch (err) {
-      resultBox.innerHTML = `<span class="badge-warn">ত্রুটি:</span> ${escapeHtml(err.message)}। দয়া করে আপনার API Key ও ইন্টারনেট সংযোগ পরীক্ষা করুন।`;
+      resultBox.innerHTML = `<span class="badge-warn">ত্রুটি:</span> ${escapeHtml(err.message)}। দয়া করে আপনার API Key ও সেটিংস থেকে মডেলের নাম পরীক্ষা করুন।`;
     } finally {
       btn.disabled = false;
       btn.textContent = '🔍 হেজ ফান্ড (SMC) স্টাইলে অ্যানালাইসিস করুন';
@@ -429,7 +457,6 @@ Strictly structure your response in Bengali:
     document.getElementById('maxLossOut').textContent = `$${maxLoss.toFixed(2)}`;
 
     if (sl > 0) {
-      // Standard pip value approx $10 per 1.00 lot on major USD pairs
       const lot = maxLoss / (sl * 10);
       document.getElementById('lotOut').textContent = `${Math.max(0.01, lot).toFixed(2)} Lot`;
     } else {
