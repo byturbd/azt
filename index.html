@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Karim Pro Desk — Institutional Trading Assistant</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --card-2: #1a2338;
+      --border: #26324d;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --green: #00d084;
+      --red: #ff4d4f;
+      --amber: #f59e0b;
+      --blue: #3b82f6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 75px; }
+
+    header {
+      background: rgba(19, 26, 42, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      display: grid; place-items: center; font-weight: 800; color: #051014;
+    }
+    .brand h1 { font-size: 1rem; font-weight: 700; }
+    .brand small { display: block; font-size: 0.72rem; color: var(--muted); }
+
+    .btn-icon {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; cursor: pointer;
+    }
+
+    .container { max-width: 780px; margin: 0 auto; padding: 14px; }
+
+    .disclaimer {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      margin-bottom: 14px;
+    }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 6px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .mode-btn {
+      padding: 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--muted); font-weight: 700; cursor: pointer;
+    }
+    .mode-btn.active-forex { background: rgba(0, 208, 132, 0.15); border-color: var(--green); color: var(--green); }
+    .mode-btn.active-binary { background: rgba(245, 158, 11, 0.15); border-color: var(--amber); color: var(--amber); }
+
+    .upload-box {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 22px 14px;
+      text-align: center; cursor: pointer; background: rgba(255,255,255,0.01);
+      transition: border-color 0.2s;
+    }
+    .upload-box:hover { border-color: var(--blue); }
+    .upload-box input { display: none; }
+    #previewImg { max-width: 100%; max-height: 280px; border-radius: 10px; margin-top: 12px; display: none; }
+
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    .input-group input, .input-group select, .input-group textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font-size: 0.9rem;
+    }
+
+    .primary-btn {
+      width: 100%; padding: 13px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, var(--green), #059669);
+      color: #03150e; font-weight: 800; font-size: 0.95rem; cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .result-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; margin-top: 14px; font-size: 0.88rem; white-space: pre-wrap; display: none;
+    }
+
+    .check-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px;
+      background: var(--card-2); border-radius: 9px; margin-bottom: 8px; font-size: 0.85rem;
+    }
+    .check-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--green); }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .stat-box { background: var(--card-2); padding: 12px; border-radius: 10px; text-align: center; }
+    .stat-box small { color: var(--muted); font-size: 0.75rem; display: block; }
+    .stat-box strong { font-size: 1.15rem; color: var(--green); }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; place-items: center; padding: 16px; z-index: 100;
+    }
+    .modal-content {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; width: 100%; max-width: 440px;
+    }
+
+    .hidden { display: none; }
+    .badge-warn { color: var(--red); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">K</div>
+    <div>
+      <h1>A.Z.T</h1>
+      <small>Institutional SMC & Risk Assistant</small>
+    </div>
+  </div>
+  <button class="btn-icon" onclick="openSettings()">⚙️ API সেটিংস</button>
+</header>
+
+<div class="container">
+  <div class="disclaimer">
+    ⚠️ <strong>বাস্তব সতর্কতা:</strong> কোনো AI বা হেজ ফান্ড স্ট্র্যাটেজি ৯৫% নিশ্চিত লাভের গ্যারান্টি দিতে পারে না। এটি আপনার চার্ট পড়া ও রিস্ক নিয়ন্ত্রণের সহকারী। ট্রেড নেওয়ার চূড়ান্ত সিদ্ধান্ত ও ঝুঁকি সম্পূর্ণ আপনার।
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('analyzer', this)">📊 চার্ট অ্যানালাইসিস</button>
+    <button class="tab-btn" onclick="switchTab('money', this)">💰 মানি ম্যানেজমেন্ট</button>
+    <button class="tab-btn" onclick="switchTab('checklist', this)">🛡️ অ্যান্টি-ট্র্যাপ</button>
+  </div>
+
+  <!-- TAB 1: CHART ANALYZER -->
+  <section id="tab-analyzer">
+    <div class="card">
+      <h2>১. মার্কেট মোড নির্বাচন করুন</h2>
+      <div class="mode-switch">
+        <button id="btnForex" class="mode-btn active-forex" onclick="setMode('forex')">📈 ফরেক্স (Forex / SMC)</button>
+        <button id="btnBinary" class="mode-btn" onclick="setMode('binary')">⏱️ বাইনারি (Binary)</button>
+      </div>
+
+      <div id="binaryWarning" class="disclaimer hidden" style="margin-bottom:12px;">
+        ⏱️ <strong>বাইনারি সতর্কতা:</strong> বাইনারিতে পে-আউট কম (৮০%) হওয়ায় ঝুঁকি অনেক বেশি। কেবল স্পষ্ট Liquidity Sweep ও প্রাইস রিজেকশন ছাড়া ট্রেড এড়িয়ে চলুন।
+      </div>
+
+      <label class="upload-box" for="chartFile">
+        <div style="font-size:1.8rem;">📸</div>
+        <div style="font-weight:600; margin-top:4px;">চার্টের স্ক্রিনশট আপলোড করুন</div>
+        <small style="color:var(--muted);">TradingView, MT4/MT5 বা ব্রোকার চার্টের পরিষ্কার ছবি দিন (টাইমফ্রেমসহ)</small>
+        <input type="file" id="chartFile" accept="image/*" onchange="previewChart(event)" />
+        <img id="previewImg" alt="Chart Preview" />
+      </label>
+
+      <div class="input-group" style="margin-top:12px;">
+        <label>অতিরিক্ত তথ্য (ঐচ্ছিক — যেমন: Pair, Timeframe, আপনার নিজের ধারণা)</label>
+        <input type="text" id="extraContext" placeholder="উদাহরণ: EURUSD, 15m, মনে হচ্ছে Liquidity Sweep হয়েছে" />
+      </div>
+
+      <button class="primary-btn" id="analyzeBtn" onclick="analyzeChart()">🔍 হেজ ফান্ড (SMC) স্টাইলে অ্যানালাইসিস করুন</button>
+
+      <div id="analysisResult" class="result-box"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MONEY MANAGEMENT -->
+  <section id="tab-money" class="hidden">
+    <div class="card">
+      <h2>💰 ক্যাপিটাল প্রোটেকশন ক্যালকুলেটর</h2>
+      <div class="input-group">
+        <label>আপনার মোট ব্যালেন্স ($)</label>
+        <input type="number" id="capital" value="50" min="1" />
+      </div>
+      <div class="input-group">
+        <label>প্রতি ট্রেডে সর্বোচ্চ ঝুঁকি (%) — পরামর্শ: ১% থেকে ২%</label>
+        <input type="number" id="riskPct" value="2" min="0.5" max="10" step="0.5" />
+      </div>
+      <div class="input-group">
+        <label>ফরেক্স Stop-Loss (Pips) — বাইনারি হলে 0 রাখুন</label>
+        <input type="number" id="slPips" value="15" min="0" />
+      </div>
+      <button class="primary-btn" onclick="calcRisk()">হিসাব করুন</button>
+
+      <div class="stat-grid" id="riskStats">
+        <div class="stat-box">
+          <small>প্রতি ট্রেডে সর্বোচ্চ লস</small>
+          <strong id="maxLossOut">$1.00</strong>
+        </div>
+        <div class="stat-box">
+          <small>ফরেক্স লট সাইজ / বাইনারি এন্ট্রি</small>
+          <strong id="lotOut">0.01 Lot / $1</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🛑 আজকের ওভারট্রেডিং গার্ড</h2>
+      <p style="font-size:0.83rem; color:var(--muted); margin-bottom:10px;">
+        হেজ ফান্ডের নিয়ম: দিনে সর্বোচ্চ ২টি লস হলেই ট্রেডিং ডেস্ক বন্ধ করে দিতে হবে।
+      </p>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button class="btn-icon" onclick="updateLoss(1)">➕ ১টি লস যোগ করুন</button>
+        <button class="btn-icon" onclick="updateLoss(0)">🔄 রিসেট</button>
+        <span id="lossCounter" style="font-weight:700;">আজকের লস: 0 / 2</span>
+      </div>
+      <p id="lockMsg" class="badge-warn hidden" style="margin-top:10px; font-size:0.85rem;">
+        🚫 সতর্কতা! আপনি আজকের সর্বোচ্চ লস লিমিটে পৌঁছে গেছেন। আবেগ নিয়ন্ত্রণ করুন এবং আজ আর কোনো ট্রেড নেবেন না!
+      </p>
+    </div>
+  </section>
+
+  <!-- TAB 3: ANTI-TRAP CHECKLIST -->
+  <section id="tab-checklist" class="hidden">
+    <div class="card">
+      <h2>🛡️ প্রাতিষ্ঠানিক অ্যান্টি-ট্র্যাপ চেকলিস্ট</h2>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
+        ট্রেড নেওয়ার আগে অন্তত ৫টি শর্ত পূরণ না হলে মার্কেটে প্রবেশ করবেন না:
+      </p>
+
+      <label class="check-item"><input type="checkbox" class="trap-chk" onchange="scoreChecklist()" /> <span><strong>১. Higher Timeframe Bias:</strong> বড় টাইমফ্রেম (1H/4H/Daily) ট্রেন্ডের দিকেই কি ট্রেডটি হচ্ছে?</span></label>
+      <label class="check-item"><input type="checkbox" class="trap-chk" onchange="scoreChecklist()" /> <span><strong>২. Liquidity Sweep (ফাঁদ শনাক্ত):</strong> পূর্বের High বা Low ভেঙে রিটেইল ট্রেডারদের Stop-Loss খাওয়ার পর কি মার্কেট ঘুরেছে?</span></label>
+      <label class="check-item"><input type="checkbox" class="trap-chk" onchange="scoreChecklist()" /> <span><strong>৩. Order Block / FVG:</strong> ক্যান্ডেল কি কোনো শক্তিশালী Institutional Order Block বা Fair Value Gap থেকে রিজেকশন নিয়েছে?</span></label>
+      <label class="check-item"><input type="checkbox" class="trap-chk" onchange="scoreChecklist()" /> <span><strong>৪. Fake Breakout এড়ানো:</strong> ব্রেকআউট দেখেই তাড়াহুড়ো না করে রিটেস্ট (Retest) ও কনফার্মেশন ক্যান্ডেল দেখেছি?</span></label>
+      <label class="check-item"><input type="checkbox" class="trap-chk" onchange="scoreChecklist()" /> <span><strong>৫. সেশন টাইমিং:</strong> এখন কি লন্ডন বা নিউইয়র্ক সেশন (ভালো ভলিউম) চলছে? (অফ-সেশন এড়িয়ে চলুন)</span></label>
+      <label class="check-item"><input type="checkbox" class="trap-chk" onchange="scoreChecklist()" /> <span><strong>৬. মানসিক স্থিরতা:</strong> আগের লস রিকভার করার রাগ বা তাড়াহুড়ো ছাড়াই কি ঠান্ডা মাথায় সেটআপটি দেখছি?</span></label>
+
+      <div id="checklistStatus" style="margin-top:12px; font-weight:700; font-size:0.9rem; color:var(--amber);">
+        প্রস্তুতি স্কোর: 0 / 6 — এখনই ট্রেড নেবেন না।
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal" id="settingsModal">
+  <div class="modal-content">
+    <h2 style="margin-bottom:8px;">⚙️ Gemini AI সেটিংস</h2>
+    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
+      চার্টের স্ক্রিনশট বিশ্লেষণের জন্য Google AI Studio থেকে ফ্রি API Key নিয়ে এখানে বসান। এটি কেবল আপনার ব্রাউজারেই সুরক্ষিত থাকবে।
+    </p>
+    <div class="input-group">
+      <label>Gemini API Key</label>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+    </div>
+    <div class="input-group">
+      <label>Model</label>
+      <select id="modelSelect">
+        <option value="gemini-2.5-flash">gemini-2.5-flash (দ্রুত ও নির্ভুল)</option>
+        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="primary-btn" onclick="saveSettings()">সেভ করুন</button>
+      <button class="btn-icon" onclick="closeSettings()">বন্ধ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentMode = 'forex';
+  let imageBase64 = null;
+  let imageMime = null;
+  let dailyLoss = parseInt(localStorage.getItem('karim_daily_loss') || '0', 10);
+
+  // Load saved settings
+  window.onload = () => {
+    const savedKey = localStorage.getItem('karim_gemini_key') || '';
+    const savedModel = localStorage.getItem('karim_gemini_model') || 'gemini-2.5-flash';
+    document.getElementById('apiKeyInput').value = savedKey;
+    document.getElementById('modelSelect').value = savedModel;
+    renderLoss();
+    calcRisk();
+  };
+
+  function switchTab(tab, btn) {
+    ['analyzer', 'money', 'checklist'].forEach(t => {
+      document.getElementById('tab-' + t).classList.add('hidden');
+    });
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    const fBtn = document.getElementById('btnForex');
+    const bBtn = document.getElementById('btnBinary');
+    const bWarn = document.getElementById('binaryWarning');
+
+    fBtn.className = 'mode-btn' + (mode === 'forex' ? ' active-forex' : '');
+    bBtn.className = 'mode-btn' + (mode === 'binary' ? ' active-binary' : '');
+    bWarn.classList.toggle('hidden', mode !== 'binary');
+  }
+
+  function previewChart(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    imageMime = file.type;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = document.getElementById('previewImg');
+      img.src = reader.result;
+      img.style.display = 'block';
+      imageBase64 = reader.result.split(',')[1];
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function openSettings() { document.getElementById('settingsModal').style.display = 'grid'; }
+  function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
+
+  function saveSettings() {
+    localStorage.setItem('karim_gemini_key', document.getElementById('apiKeyInput').value.trim());
+    localStorage.setItem('karim_gemini_model', document.getElementById('modelSelect').value);
+    closeSettings();
+    alert('সেটিংস সেভ হয়েছে!');
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  async function analyzeChart() {
+    const apiKey = localStorage.getItem('karim_gemini_key');
+    const model = localStorage.getItem('karim_gemini_model') || 'gemini-2.5-flash';
+    const resultBox = document.getElementById('analysisResult');
+    const btn = document.getElementById('analyzeBtn');
+
+    if (!imageBase64) {
+      alert('দয়া করে আগে চার্টের একটি স্ক্রিনশট আপলোড করুন।');
+      return;
+    }
+    if (!apiKey) {
+      openSettings();
+      alert('চার্ট অ্যানালাইসিস করার জন্য আগে Gemini API Key দিন।');
+      return;
+    }
+
+    const extra = document.getElementById('extraContext').value.trim();
+    const strategyFocus = currentMode === 'forex'
+      ? `Focus on Forex Institutional Trading (Smart Money Concepts / Price Action): Market Structure (BOS/CHoCH), Liquidity Pools & Stop-Hunt Traps (Fake Breakouts), Order Blocks (OB), Fair Value Gaps (FVG), exact logical Entry Zone, Invalidation/Stop-Loss placement (where institutions protect orders), and Target/Take-Profit levels with Risk-to-Reward.`
+      : `Focus on Binary Options High-Probability Price Action & Liquidity Rejection: Identify whether price just swept a key liquidity level / fake breakout or hit a strong Order Block / Rejection Zone. Advise whether to WAIT (No Trade) if market is choppy/consolidating, or explain the short-term directional bias and candle confirmation needed before entry.`;
+
+    const systemPrompt = `You are "Karim", a strict, disciplined Institutional / Hedge-Fund style Technical Analyst.
+Analyze the uploaded chart image objectively in Bengali (with standard English trading terms like BOS, Liquidity Sweep, Order Block, Stop-Loss, FVG).
+${strategyFocus}
+User context: ${extra || 'None'}
+
+Strictly structure your response in Bengali:
+১. মার্কেট স্ট্রাকচার ও ট্রেন্ড (Bullish / Bearish / Ranging)
+২. স্মার্ট মানি ও ফাঁদ বিশ্লেষণ (Liquidity Sweep / Fake Breakout / Order Block / FVG)
+৩. ট্রেড সেটআপ ও সতর্কতা: (স্পষ্ট সেটআপ না থাকলে সরাসরি "এখন WAIT করুন / নো ট্রেড জোন" বলুন। জোর করে সিগন্যাল দেবেন না। সেটআপ থাকলে সম্ভাব্য Direction, Entry Zone এবং Stop-Loss লজিক দিন)
+৪. ঝুঁকি পরামর্শ (Capital Protection Note — স্পষ্ট জানান এটি কোনো ৯৫% নিশ্চিত গ্যারান্টি নয়, ক্যান্ডেল কনফার্মেশন দেখে মানি ম্যানেজমেন্ট মেনে সিদ্ধান্ত নিতে হবে)।`;
+
+    btn.disabled = true;
+    btn.textContent = '⏳ হেজ ফান্ড অ্যালগরিদম বিশ্লেষণ করছে...';
+    resultBox.style.display = 'block';
+    resultBox.textContent = 'চার্ট পড়া হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...';
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: systemPrompt },
+              { inline_data: { mime_type: imageMime, data: imageBase64 } }
+            ]
+          }]
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'API Error');
+
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text || 'কোনো বিশ্লেষণ পাওয়া যায়নি।';
+      resultBox.innerHTML = escapeHtml(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    } catch (err) {
+      resultBox.innerHTML = `<span class="badge-warn">ত্রুটি:</span> ${escapeHtml(err.message)}। দয়া করে আপনার API Key ও ইন্টারনেট সংযোগ পরীক্ষা করুন।`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🔍 হেজ ফান্ড (SMC) স্টাইলে অ্যানালাইসিস করুন';
+    }
+  }
+
+  function calcRisk() {
+    const cap = parseFloat(document.getElementById('capital').value) || 0;
+    const pct = parseFloat(document.getElementById('riskPct').value) || 0;
+    const sl = parseFloat(document.getElementById('slPips').value) || 0;
+
+    const maxLoss = (cap * pct) / 100;
+    document.getElementById('maxLossOut').textContent = `$${maxLoss.toFixed(2)}`;
+
+    if (sl > 0) {
+      // Standard pip value approx $10 per 1.00 lot on major USD pairs
+      const lot = maxLoss / (sl * 10);
+      document.getElementById('lotOut').textContent = `${Math.max(0.01, lot).toFixed(2)} Lot`;
+    } else {
+      document.getElementById('lotOut').textContent = `$${maxLoss.toFixed(2)} (Binary)`;
+    }
+  }
+
+  function updateLoss(val) {
+    dailyLoss = val === 0 ? 0 : dailyLoss + 1;
+    localStorage.setItem('karim_daily_loss', dailyLoss);
+    renderLoss();
+  }
+
+  function renderLoss() {
+    document.getElementById('lossCounter').textContent = `আজকের লস: ${dailyLoss} / 2`;
+    document.getElementById('lockMsg').classList.toggle('hidden', dailyLoss < 2);
+  }
+
+  function scoreChecklist() {
+    const checked = document.querySelectorAll('.trap-chk:checked').length;
+    const el = document.getElementById('checklistStatus');
+    if (checked >= 5) {
+      el.style.color = 'var(--green)';
+      el.textContent = `প্রস্তুতি স্কোর: ${checked} / 6 — শক্তিশালী সেটআপ! সঠিক স্টপ-লসসহ ট্রেড বিবেচনা করতে পারেন।`;
+    } else {
+      el.style.color = 'var(--amber)';
+      el.textContent = `প্রস্তুতি স্কোর: ${checked} / 6 — অন্তত ৫টি শর্ত পূরণ না হলে ট্রেড নেবেন না।`;
+    }
+  }
+</script>
+</body>
+</html>
